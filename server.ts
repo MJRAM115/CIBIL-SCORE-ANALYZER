@@ -1,12 +1,12 @@
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
-import path from 'path';
 
 dotenv.config();
 
+const app = express();
+
 const startServer = async () => {
-  const app = express();
   app.use(express.json());
 
   // API Health Check
@@ -15,33 +15,30 @@ const startServer = async () => {
   });
 
   if (process.env.NODE_ENV !== 'production') {
-
-    // Development mode (Vite dev server)
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
-
     app.use(vite.middlewares);
-
   } else {
-
-    // Production mode (serve built frontend)
-    const distPath = path.resolve('dist');
-
+    const path = await import('path');
+    const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
-
     app.get('*', (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
-
   }
 
-  const PORT = process.env.PORT || 3000;
-
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server running on port ${PORT}`);
-  });
+  // Only listen if not on Vercel
+  if (process.env.VERCEL !== '1') {
+    const PORT = 3000;
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
+  }
 };
 
 startServer();
+
+// Export for Vercel
+export default app;

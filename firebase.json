@@ -1,0 +1,8 @@
+{
+  "firestore": {
+    "databaseId": "credit-analyzer-db",
+    "rules": "firestore.rules",
+    "edition": "ENTERPRISE",
+    "dataAccessMode": "FIRESTORE_NATIVE"
+  }
+}
